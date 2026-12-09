@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三國演義：空城計 — 西城心理博弈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入繁體中文書法與宋體字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --paper-bg: #f4efe4;
+      --paper-dark: #e6decb;
+      --ink-black: #1e1c1a;
+      --ink-gray: #4a453e;
+      --cinnabar: #a62c2b;
+      --cinnabar-light: #c93b39;
+      --bronze-gold: #b08d57;
+      --jade-green: #3b5949;
+    }
+
+    body {
+      background-color: var(--paper-bg);
+      color: var(--ink-black);
+      font-family: 'Noto Serif TC', serif;
+      /* 宣紙纖維與水墨暈染質感 */
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(176, 141, 87, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(30, 28, 26, 0.07) 0%, transparent 50%),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 4px);
+      overflow-x: hidden;
+    }
+
+    .font-calligraphy {
+      font-family: 'Ma Shan Zheng', cursive, serif;
+    }
+
+    /* 印章樣式 */
+    .seal-stamp {
+      border: 2px solid var(--cinnabar);
+      color: var(--cinnabar);
+      background-color: rgba(166, 44, 43, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(166, 44, 43, 0.3);
+      letter-spacing: 0.1em;
+    }
+
+    .seal-solid {
+      background-color: var(--cinnabar);
+      color: #f9f6f0;
+      border: 1px solid #7d1d1c;
+      box-shadow: 0 2px 6px rgba(166, 44, 43, 0.35);
+    }
+
+    /* 古典捲軸邊框 */
+    .scroll-panel {
+      background: linear-gradient(180deg, rgba(250, 247, 240, 0.92) 0%, rgba(240, 233, 218, 0.95) 100%);
+      border: 1px solid rgba(176, 141, 87, 0.5);
+      box-shadow: 0 10px 30px -10px rgba(30, 28, 26, 0.18), inset 0 0 20px rgba(176, 141, 87, 0.12);
+    }
+
+    /* 焚香青煙飄升動畫 */
+    @keyframes incenseRise {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      25% {
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-22px) translateX(5px) scale(1.1);
+      }
+      75% {
+        transform: translateY(-42px) translateX(-4px) scale(1.3);
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-65px) translateX(3px) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    .smoke-particle {
+      animation: incenseRise 4.5s infinite ease-in-out;
+    }
+    .smoke-particle-2 {
+      animation: incenseRise 4.5s infinite ease-in-out 1.5s;
+    }
+    .smoke-particle-3 {
+      animation: incenseRise 4.5s infinite ease-in-out 3s;
+    }
+
+    /* 琴音波紋擴散動畫 */
+    @keyframes guqinRipple {
+      0% {
+        r: 6;
+        opacity: 0.85;
+        stroke-width: 2;
+      }
+      100% {
+        r: 75;
+        opacity: 0;
+        stroke-width: 0.5;
+      }
+    }
+
+    .ripple-ring {
+      animation: guqinRipple 3.2s infinite ease-out;
+    }
+    .ripple-ring-delayed {
+      animation: guqinRipple 3.2s infinite ease-out 1.6s;
+    }
+
+    /* 魏軍旌旗飄動與行軍微動 */
+    @keyframes flagWave {
+      0%, 100% { transform: skewX(0deg) scaleX(1); }
+      50% { transform: skewX(-6deg) scaleX(0.95); }
+    }
+    .wei-flag {
+      transform-origin: bottom center;
+      animation: flagWave 2.8s infinite ease-in-out;
+    }
+
+    /* 老兵掃地擺動 */
+    @keyframes sweepMotion {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(12deg); }
+    }
+    .broom-anim {
+      transform-origin: 185px 258px;
+      animation: sweepMotion 2.4s infinite ease-in-out;
+    }
+
+    /* 選項卡片懸停特效 */
+    .choice-btn {
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      border-left: 4px solid var(--bronze-gold);
+    }
+    .choice-btn:hover {
+      transform: translateX(4px);
+      border-left-color: var(--cinnabar);
+      background-color: rgba(255, 252, 245, 0.98);
+      box-shadow: 0 6px 18px rgba(30, 28, 26, 0.1);
+    }
+    .choice-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* 淡入動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.45s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-800 selection:text-white">
+
+  <!-- 頂部標題與古琴音效控制列 -->
+  <header class="w-full border-b border-amber-900/20 bg-[#efe8d8]/90 backdrop-blur-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="seal-solid px-2.5 py-1 rounded text-xs font-bold tracking-widest">建興六年</div>
+        <div>
+          <h1 class="font-calligraphy text-2xl sm:text-3xl text-[#1e1c1a] tracking-wider">三國演義：空城計</h1>
+          <p class="text-xs text-stone-600 hidden sm:block">西城縣心理博弈・諸葛亮 對陣 司馬懿</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 琴音狀態指示器 -->
+        <div id="musicStatusBadge" class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-800/5 border border-stone-400/30 text-xs text-stone-700">
+          <span id="musicDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span id="musicTempoText">古琴未啟</span>
+        </div>
+
+        <!-- 古琴音效切換按鈕 -->
+        <button id="toggleAudioBtn" onclick="toggleGuqinAudio()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-800/40 bg-[#faf6ee] hover:bg-amber-900 hover:text-amber-50 text-stone-800 text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+          <svg id="soundIconOff" class="w-4 h-4 text-amber-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+          <svg id="soundIconOn" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span id="audioBtnText">開啟古琴配樂</span>
+        </button>
+
+        <!-- 重新開始按鈕 -->
+        <button onclick="resetGame()" class="px-3 py-2 rounded-lg border border-stone-400/50 bg-stone-200/60 hover:bg-stone-300/80 text-stone-800 text-xs sm:text-sm font-medium transition cursor-pointer" title="重新開始">
+          重整旗鼓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-5 sm:py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- 左側（7欄）：西城水墨動態戰場視覺 + 心理博弈儀表板 -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      
+      <!-- 1. 水墨西城對峙畫卷 (動態 SVG 場景) -->
+      <div class="scroll-panel rounded-xl p-3 sm:p-4 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="seal-stamp px-2 py-0.5 text-xs font-bold rounded">西城縣實景</span>
+            <span id="sceneStatusLabel" class="text-xs sm:text-sm font-semibold text-stone-700">煙塵滾滾・魏軍壓境</span>
+          </div>
+          <span id="actIndicator" class="text-xs font-bold text-amber-900 bg-amber-900/10 px-2.5 py-0.5 rounded-full">序章：危急存亡</span>
+        </div>
+
+        <!-- SVG 動態水墨畫卷 -->
+        <div class="w-full rounded-lg overflow-hidden border border-stone-400/40 bg-[#ebe3d1] relative shadow-inner">
+          <svg id="battleSceneSvg" viewBox="0 0 800 380" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- 水墨遠山漸層 -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfd6c3" />
+                <stop offset="65%" stop-color="#efe8d8" />
+                <stop offset="100%" stop-color="#e3d8c1" />
+              </linearGradient>
+              <linearGradient id="mountainInk1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6e685f" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#dcd3c0" stop-opacity="0.1" />
+              </linearGradient>
+              <linearGradient id="mountainInk2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4a453e" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#cfc4ae" stop-opacity="0.15" />
+              </linearGradient>
+              <linearGradient id="wallStone" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3a3632" />
+                <stop offset="60%" stop-color="#524c46" />
+                <stop offset="100%" stop-color="#2b2825" />
+              </linearGradient>
+              <radialGradient id="incenseGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#d97706" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#d97706" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- 背景宣紙天空 -->
+            <rect width="800" height="380" fill="url(#skyGrad)" />
+
+            <!-- 落日/殘陽暈染 -->
+            <circle cx="620" cy="85" r="36" fill="#a62c2b" opacity="0.14" />
+
+            <!-- 遠處水墨山巒 -->
+            <path d="M0,220 Q120,120 260,190 T520,160 T800,200 L800,320 L0,320 Z" fill="url(#mountainInk1)" />
+            <path d="M180,240 Q350,130 500,210 T800,175 L800,330 L180,330 Z" fill="url(#mountainInk2)" />
+
+            <!-- 飛鳥剪影 -->
+            <path d="M460,95 Q468,88 475,95 Q482,88 490,95" fill="none" stroke="#3a3632" stroke-width="1.5" opacity="0.6" />
+            <path d="M495,80 Q501,75 506,80 Q511,75 517,80" fill="none" stroke="#3a3632" stroke-width="1.2" opacity="0.5" />
+
+            <!-- 大地與官道 -->
+            <rect x="0" y="295" width="800" height="85" fill="#d4c7ae" />
+            <path d="M230,305 Q460,315 800,340 L800,380 L190,380 Z" fill="#c4b496" />
+
+            <!-- ========== 左側：西城縣城牆與敵樓 ========== -->
+            <g id="westCityGroup">
+              <!-- 主城牆底座 -->
+              <polygon points="20,310 20,155 245,165 245,310" fill="url(#wallStone)" stroke="#1e1c1a" stroke-width="2" />
+              <!-- 城牆磚紋線條 -->
+              <line x1="20" y1="195" x2="245" y2="202" stroke="#262320" stroke-width="1" opacity="0.5" />
+              <line x1="20" y1="235" x2="245" y2="240" stroke="#262320" stroke-width="1" opacity="0.5" />
+              <line x1="20" y1="275" x2="245" y2="278" stroke="#262320" stroke-width="1" opacity="0.5" />
+
+              <!-- 城牆女牆（垛口） -->
+              <g fill="#3a3632" stroke="#1e1c1a" stroke-width="1.5">
+                <rect x="24" y="143" width="22" height="14" />
+                <rect x="56" y="144" width="22" height="14" />
+                <rect x="88" y="145" width="22" height="14" />
+                <rect x="185" y="149" width="22" height="15" />
+                <rect x="217" y="150" width="22" height="15" />
+              </g>
+
+              <!-- 蜀軍旌旗（預設隱藏，若玩家選擇豎旗則顯示） -->
+              <g id="shuFlagsGroup" opacity="0" class="transition-opacity duration-500">
+                <line x1="35" y1="143" x2="35" y2="95" stroke="#1e1c1a" stroke-width="2.5" />
+                <polygon points="35,96 72,106 35,118" fill="#a62c2b" />
+                <text x="41" y="111" fill="#f4efe4" font-size="10" font-weight="bold">漢</text>
+
+                <line x1="228" y1="150" x2="228" y2="102" stroke="#1e1c1a" stroke-width="2.5" />
+                <polygon points="228,103 265,113 228,125" fill="#a62c2b" />
+                <text x="234" y="118" fill="#f4efe4" font-size="10" font-weight="bold">諸葛</text>
+              </g>
+
+              <!-- 城門洞與門扇 -->
+              <g id="cityGateGroup">
+                <!-- 城門深處 -->
+                <path d="M125,310 L125,248 Q152,226 180,248 L180,310 Z" fill="#181614" />
+                <!-- 關閉狀態的木門（預設打開，由 JS 控制縮放） -->
+                <g id="closedGateDoors" opacity="1">
+                  <rect x="126" y="244" width="26" height="66" fill="#5c3a21" stroke="#2b190d" stroke-width="1.5" />
+                  <rect x="153" y="244" width="26" height="66" fill="#5c3a21" stroke="#2b190d" stroke-width="1.5" />
+                  <circle cx="147" cy="278" r="2.5" fill="#b08d57" />
+                  <circle cx="158" cy="278" r="2.5" fill="#b08d57" />
+                </g>
+                <!-- 大開狀態的門扇（向內/外側敞開） -->
+                <g id="openGateDoors" opacity="0">
+                  <polygon points="125,244 114,250 114,314 125,310" fill="#4a2e19" stroke="#1e1c1a" stroke-width="1" />
+                  <polygon points="180,244 191,250 191,314 180,310" fill="#4a2e19" stroke="#1e1c1a" stroke-width="1" />
+                </g>
+              </g>
+
+              <!-- 城門前掃地老兵（隨開城門出現） -->
+              <g id="sweepingSoldiers" opacity="0" class="transition-opacity duration-700">
+                <!-- 老兵甲 -->
+                <circle cx="195" cy="276" r="5" fill="#d6c5ab" stroke="#1e1c1a" stroke-width="1.2" />
+                <path d="M188,282 Q195,280 202,282 L204,308 L186,308 Z" fill="#59534b" stroke="#1e1c1a" stroke-width="1.2" />
+                <!-- 掃帚動畫 -->
+                <g class="broom-anim">
+                  <line x1="192" y1="286" x2="176" y2="314" stroke="#6b4423" stroke-width="2" />
+                  <polygon points="172,312 180,315 175,321 168,318" fill="#9c7a4c" />
+                </g>
+                <!-- 揚起的微塵 -->
+                <circle cx="166" cy="316" r="3" fill="#b8a88a" opacity="0.6" />
+                <circle cx="160" cy="313" r="2" fill="#b8a88a" opacity="0.4" />
+              </g>
+
+              <!-- ========== 城樓建築（諸葛亮撫琴處） ========== -->
+              <g id="citadelPavilion">
+                <!-- 城樓柱子 -->
+                <rect x="85" y="102" width="6" height="45" fill="#4a2511" />
+                <rect x="178" y="102" width="6" height="45" fill="#4a2511" />
+                <rect x="106" y="102" width="4" height="45" fill="#361a0c" opacity="0.7" />
+                <rect x="158" y="102" width="4" height="45" fill="#361a0c" opacity="0.7" />
+
+                <!-- 飛簷屋頂 -->
+                <path d="M62,105 Q134,88 206,105 L194,86 Q134,76 74,86 Z" fill="#262320" stroke="#141210" stroke-width="1.5" />
+                <path d="M72,87 Q134,68 196,87 L184,74 Q134,62 84,74 Z" fill="#36322e" stroke="#141210" stroke-width="1.5" />
+                <!-- 匾額 -->
+                <rect x="118" y="88" width="32" height="12" rx="1" fill="#1e1c1a" stroke="#b08d57" stroke-width="1" />
+                <text x="123" y="97" fill="#e6c88a" font-size="8" font-weight="bold">西城</text>
+
+                <!-- 琴音波紋（撫琴時啟動） -->
+                <g id="guqinRipples" opacity="0" class="transition-opacity duration-500">
+                  <circle cx="134" cy="126" r="10" fill="none" stroke="#b08d57" class="ripple-ring" />
+                  <circle cx="134" cy="126" r="10" fill="none" stroke="#a62c2b" class="ripple-ring-delayed" />
+                </g>
+
+                <!-- 諸葛亮人物剪影（羽扇綸巾、端坐撫琴） -->
+                <g id="zhugeLiangFigure">
+                  <!-- 綸巾 -->
+                  <path d="M128,113 L140,113 L138,107 L130,107 Z" fill="#1e1c1a" />
+                  <!-- 頭部 -->
+                  <circle cx="134" cy="117" r="4.5" fill="#e8d8be" stroke="#1e1c1a" stroke-width="1" />
+                  <!-- 鶴氅白袍 -->
+                  <path d="M124,144 L127,122 Q134,120 141,122 L145,144 Z" fill="#f7f4eb" stroke="#1e1c1a" stroke-width="1.2" />
+                  <!-- 琴案與古琴 -->
+                  <rect x="118" y="135" width="32" height="4" fill="#4a2e19" />
+                  <line x1="120" y1="134" x2="148" y2="134" stroke="#b08d57" stroke-width="2" />
+                </g>
+
+                <!-- 兩側琴童（捧塵尾與寶劍） -->
+                <g id="attendantsGroup">
+                  <!-- 左童 -->
+                  <circle cx="111" cy="123" r="3.5" fill="#e8d8be" stroke="#1e1c1a" stroke-width="1" />
+                  <path d="M106,144 L108,127 L114,127 L116,144 Z" fill="#3b5949" stroke="#1e1c1a" stroke-width="1" />
+                  <!-- 右童 -->
+                  <circle cx="156" cy="123" r="3.5" fill="#e8d8be" stroke="#1e1c1a" stroke-width="1" />
+                  <path d="M151,144 L153,127 L159,127 L161,144 Z" fill="#3b5949" stroke="#1e1c1a" stroke-width="1" />
+                </g>
+
+                <!-- 博山香爐與焚香青煙 -->
+                <g id="incenseGroup" opacity="0.2" class="transition-opacity duration-500">
+                  <circle cx="134" cy="131" r="14" fill="url(#incenseGlow)" />
+                  <rect x="131" y="130" width="6" height="4" rx="1" fill="#b08d57" />
+                  <!-- 嫋嫋青煙 -->
+                  <circle cx="134" cy="126" r="2.2" fill="#8c857b" class="smoke-particle" />
+                  <circle cx="133" cy="123" r="2.8" fill="#9e968b" class="smoke-particle-2" />
+                  <circle cx="135" cy="120" r="2" fill="#787168" class="smoke-particle-3" />
+                </g>
+              </g>
+            </g>
+
+            <!-- ========== 右側：司馬懿十五萬魏軍大陣 ========== -->
+            <!-- 透過 translateX 控制魏軍逼近或後撤 -->
+            <g id="weiArmyGroup" transform="translate(0, 0)" style="transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);">
+              <!-- 塵土飛揚 -->
+              <ellipse cx="560" cy="312" rx="170" ry="18" fill="#b8a684" opacity="0.55" />
+
+              <!-- 後排長槍與刀盾兵陣（水墨剪影層次） -->
+              <g fill="#2b2825" opacity="0.85">
+                <rect x="470" y="275" width="290" height="35" rx="4" />
+                <!-- 密密麻麻的長矛尖端 -->
+                <path d="M475,275 L475,235 M490,275 L490,232 M505,275 L505,236 M520,275 L520,230 M535,275 L535,234 M550,275 L550,228 M565,275 L565,233 M580,275 L580,229 M595,275 L595,235 M610,275 L610,227 M625,275 L625,232 M640,275 L640,228 M655,275 L655,234 M670,275 L670,226 M685,275 L685,231 M700,275 L700,229" stroke="#1e1c1a" stroke-width="1.8" />
+              </g>
+
+              <!-- 魏軍主帥旌旗（司馬、魏） -->
+              <g class="wei-flag">
+                <line x1="530" y1="280" x2="530" y2="185" stroke="#1e1c1a" stroke-width="3" />
+                <polygon points="530,187 588,202 530,218" fill="#1e1c1a" stroke="#b08d57" stroke-width="1" />
+                <text x="540" y="207" fill="#e6c88a" font-size="13" font-weight="bold">司馬</text>
+              </g>
+
+              <g class="wei-flag" style="animation-delay: 0.7s;">
+                <line x1="635" y1="280" x2="635" y2="172" stroke="#1e1c1a" stroke-width="3.5" />
+                <polygon points="635,174 705,192 635,212" fill="#7d1d1c" stroke="#b08d57" stroke-width="1.2" />
+                <text x="648" y="198" fill="#f4efe4" font-size="15" font-weight="bold">魏</text>
+              </g>
+
+              <!-- 司馬懿與司馬昭騎馬剪影 -->
+              <g id="simaYiRider" transform="translate(430, 262)">
+                <!-- 戰馬 -->
+                <path d="M12,35 Q25,22 45,26 L54,14 L60,18 L52,32 L55,50 L49,50 L46,37 L24,37 L20,50 L14,50 Z" fill="#1e1c1a" />
+                <!-- 司馬懿身形與頭冠 -->
+                <path d="M26,26 L28,10 L38,10 L40,26 Z" fill="#3a3632" />
+                <circle cx="33" cy="6" r="4" fill="#d6c5ab" stroke="#1e1c1a" stroke-width="1" />
+                <rect x="29" y="0" width="8" height="3.5" fill="#1e1c1a" />
+              </g>
+
+              <!-- 司馬懿心理氣泡（隨疑心值動態變化文字） -->
+              <g id="simaThoughtBubble" transform="translate(385, 205)">
+                <rect x="0" y="0" width="132" height="32" rx="6" fill="#faf6ee" stroke="#1e1c1a" stroke-width="1.5" opacity="0.95" />
+                <polygon points="62,32 70,32 66,40" fill="#faf6ee" stroke="#1e1c1a" stroke-width="1.5" />
+                <line x1="63" y1="32" x2="69" y2="32" stroke="#faf6ee" stroke-width="2" />
+                <text id="simaThoughtText" x="66" y="20" text-anchor="middle" fill="#1e1c1a" font-size="11.5" font-weight="bold">「何以城門未開？」</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2. 三大心理博弈數值儀表板 -->
+      <div class="scroll-panel rounded-xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-stone-800 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-[#a62c2b] rounded-full inline-block"></span>
+            西城心理局勢推演
+          </h2>
+          <span class="text-xs text-stone-500">疑心高而破綻低，方可退敵</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <!-- 司馬懿疑心值 -->
+          <div class="bg-[#faf6ee] border border-stone-300/80 rounded-lg p-3 shadow-sm">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-xs font-bold text-stone-700">司馬懿疑心值</span>
+              <span id="suspicionVal" class="text-base font-black text-[#3b5949]">30%</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div id="suspicionBar" class="h-full bg-[#3b5949] transition-all duration-500 rounded-full" style="width: 30%;"></div>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1.5">達 75% 以上方能令其疑有伏兵</p>
+          </div>
+
+          <!-- 蜀軍破綻值 -->
+          <div class="bg-[#faf6ee] border border-stone-300/80 rounded-lg p-3 shadow-sm">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-xs font-bold text-stone-700">空城破綻值</span>
+              <span id="exposureVal" class="text-base font-black text-[#a62c2b]">20%</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div id="exposureBar" class="h-full bg-[#a62c2b] transition-all duration-500 rounded-full" style="width: 20%;"></div>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1.5">若達 100% 則計謀敗露、西城陷落</p>
+          </div>
+
+          <!-- 軍心鎮定度 -->
+          <div class="bg-[#faf6ee] border border-stone-300/80 rounded-lg p-3 shadow-sm">
+            <div class="flex justify-between items-baseline mb-1.5">
+              <span class="text-xs font-bold text-stone-700">軍心鎮定度</span>
+              <span id="composureVal" class="text-base font-black text-[#b08d57]">50%</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div id="composureBar" class="h-full bg-[#b08d57] transition-all duration-500 rounded-full" style="width: 50%;"></div>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1.5">影響琴音穩定與老兵神態逼真度</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 右側（5欄）：劇情敘事、決策互動區與結局兵法解析 -->
+    <section class="lg:col-span-5">
+      <div id="storyCard" class="scroll-panel rounded-xl p-5 sm:p-6 min-h-[460px] flex flex-col justify-between fade-in">
+        <!-- 內容由 JavaScript 動態渲染 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾註記 -->
+  <footer class="w-full border-t border-amber-900/15 py-3 px-4 text-center text-xs text-stone-500 bg-[#efe8d8]/60">
+    取材自《三國演義》第九十五回〈馬謖拒諫失街亭 武侯彈琴退仲達〉・虛者虛之，疑中生疑
+  </footer>
+
+  <script>
+    /**
+     * ==========================================
+     * 1. Web Audio API 古琴音效合成器
+     * ==========================================
+     * 無需外部音訊檔，使用五聲音階（宮商角徵羽）與撥弦泛音模擬古琴韻味
+     */
+    const GuqinAudio = {
+      ctx: null,
+      isPlaying: false,
+      timerId: null,
+      tempoMode: 'calm', // 'calm' (從容穩健), 'tense' (急促破綻), 'solemn' (悲壯高昂)
+      noteIndex: 0,
+      // 中國傳統五聲音階頻率 (C4大調宮調式: C, D, E, G, A, C5, D5, E5)
+      scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25],
+      // 《空城計》意境旋律序列（索引對應 scale）
+      melody: [4, 3, 2, 0, 2, 3, 4, 5, 4, 3, 2, 1, 0, 1, 2, 0],
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      // 撥響單根古琴弦（含滑音與泛音列）
+      pluckString(freq, duration = 1.8, isTense = false) {
+        if (!this.ctx || !this.isPlaying) return;
+        const now = this.ctx.currentTime;
+
+        // 主基頻振盪器（三角波混合正弦波，模擬絲弦溫潤厚實感）
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gainNode = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc1.type = 'triangle';
+        osc2.type = 'sine';
+
+        // 古琴特有的「吟猱」微幅滑音效果
+        osc1.frequency.setValueAtTime(freq * (isTense ? 1.02 : 0.985), now);
+        osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.14);
+
+        // 八度泛音增添古琴金石之聲
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(isTense ? 1800 : 1100, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + duration);
+
+        // 撥弦包絡線
+        gainNode.gain.setValueAtTime(0.001, now);
+        gainNode.gain.linearRampToValueAtTime(isTense ? 0.22 : 0.16, now + 0.03);
+        gainNode.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration);
+        osc2.stop(now + duration);
+      },
+
+      start() {
+        this.init();
+        this.isPlaying = true;
+        this.updateUI();
+        this.scheduleNextNote();
+      },
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerId) {
+          clearTimeout(this.timerId);
+          this.timerId = null;
+        }
+        this.updateUI();
+      },
+
+      setTempo(mode) {
+        this.tempoMode = mode;
+        this.updateUI();
+      },
+
+      scheduleNextNote() {
+        if (!this.isPlaying) return;
+        const scaleIdx = this.melody[this.noteIndex % this.melody.length];
+        let freq = this.scale[scaleIdx];
+
+        let interval = 950; // 預設從容緩慢
+        let isTense = false;
+
+        if (this.tempoMode === 'tense') {
+          interval = 420; // 急促慌亂
+          isTense = true;
+          // 偶爾出現半音偏差模擬「琴音亂了方寸」
+          if (this.noteIndex % 4 === 3) freq *= 1.06;
+        } else if (this.tempoMode === 'solemn') {
+          interval = 680;
+        }
+
+        this.pluckString(freq, interval / 1000 * 1.9, isTense);
+        this.noteIndex++;
+
+        this.timerId = setTimeout(() => this.scheduleNextNote(), interval);
+      },
+
+      updateUI() {
+        const btnText = document.getElementById('audioBtnText');
+        const iconOn = document.getElementById('soundIconOn');
+        const iconOff = document.getElementById('soundIconOff');
+        const dot = document.getElementById('musicDot');
+        const tempoText = document.getElementById('musicTempoText');
+
+        if (this.isPlaying) {
+          btnText.textContent = '靜止琴音';
+          iconOn.classList.remove('hidden');
+          iconOff.classList.add('hidden');
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-600 animate-ping';
+          if (this.tempoMode === 'calm') {
+            tempoText.textContent = '琴韻：從容清雅';
+          } else if (this.tempoMode === 'tense') {
+            tempoText.textContent = '琴韻：急促紛亂！';
+            dot.className = 'w-2 h-2 rounded-full bg-red-600 animate-ping';
+          } else {
+            tempoText.textContent = '琴韻：慷慨悲歌';
+          }
+        } else {
+          btnText.textContent = '開啟古琴配樂';
+          iconOn.classList.add('hidden');
+          iconOff.classList.remove('hidden');
+          dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+          tempoText.textContent = '古琴未啟';
+        }
+      }
+    };
+
+    function toggleGuqinAudio() {
+      if (GuqinAudio.isPlaying) {
+        GuqinAudio.stop();
+      } else {
+        GuqinAudio.start();
+      }
+    }
+
+    /**
+     * ==========================================
+     * 2. 遊戲狀態與四幕心理博弈劇本資料
+     * ==========================================
+     */
+    const gameState = {
+      step: 0, // 0: 序章導入, 1~4: 四幕抉擇, 5: 結局
+      suspicion: 30, // 司馬懿疑心值 (0~100)
+      exposure: 20,  // 蜀軍破綻值 (0~100)
+      composure: 50, // 軍心鎮定度 (0~100)
+      historyLog: [],
+      // 場景視覺旗標
+      visual: {
+        gateOpen: false,
+        flagsVisible: false,
+        playingGuqin: false,
+        incenseLit: false,
+        weiPosition: 0, // 負數為逼近城門，正數為後撤
+        simaThought: '「探馬報西城空虛，且看虛實。」',
+        sceneLabel: '煙塵滾滾・魏軍壓境'
+      }
+    };
+
+    const actsData = [
+      // 第一幕
+      {
+        actTag: '第一幕：大軍壓境',
+        title: '旌旗蔽日，城防虛實何處藏？',
+        narrative: '建興六年春，馬謖失守街亭，魏軍大都督司馬懿親率十五萬精銳直撲西城而來。此時你身邊並無大將，只有一班文官與兩千五百名老弱殘兵，眾官聞訊盡皆失色。斥候飛報：「司馬懿前鋒離城已不足十里！」',
+        prompt: '千鈞一髮之際，你如何處置西城四門與軍旗？',
+        choices: [
+          {
+            label: '【虛者虛之】盡藏旌旗，大開四門，派老兵灑掃街道',
+            desc: '「將旌旗盡皆藏匿，諸軍各守城鋪，如有妄行出入及高言大語者，立斬！」令二十名軍士扮作百姓，低頭灑掃。',
+            effects: { suspicion: +28, exposure: -8, composure: +18 },
+            feedback: '城門洞開，老兵低頭掃地宛如尋常市井。魏軍先鋒見狀大驚，不敢擅進，急報司馬懿。',
+            visualUpdate: {
+              gateOpen: true,
+              flagsVisible: false,
+              weiPosition: -35,
+              simaThought: '「四門大開？莫非城中有十萬伏兵！」',
+              sceneLabel: '四門大開・老兵灑掃'
+            }
+          },
+          {
+            label: '【虛張聲勢】城頭遍插蜀漢旌旗，令老兵敲鑼吶喊',
+            desc: '試圖以草木皆兵之計製造大軍駐守的假象，盼能嚇阻魏軍腳步。',
+            effects: { suspicion: +8, exposure: +35, composure: -10 },
+            feedback: '旌旗雖多，但旗手皆是老弱，陣型鬆散。司馬懿久經沙場，一眼便看出城頭兵力虛浮！',
+            visualUpdate: {
+              gateOpen: false,
+              flagsVisible: true,
+              weiPosition: -65,
+              simaThought: '「旗幟雖盛，卻無殺氣，分明虛張聲勢！」',
+              sceneLabel: '旗幟林立・陣腳微露'
+            }
+          },
+          {
+            label: '【緊閉死守】深溝高壘，緊閉城門準備滾木礌石',
+            desc: '依常理守城，令兩千五百名老弱殘兵上城牆備戰。',
+            effects: { suspicion: -15, exposure: +45, composure: -15 },
+            feedback: '城門緊閉正合司馬懿心意！魏軍立刻明白城中兵少心虛，全軍加速合圍西城。',
+            visualUpdate: {
+              gateOpen: false,
+              flagsVisible: true,
+              weiPosition: -85,
+              simaThought: '「閉門不出，必是無兵可戰！全軍圍城！」',
+              sceneLabel: '城門緊閉・重兵合圍'
+            }
+          }
+        ]
+      },
+      // 第二幕
+      {
+        actTag: '第二幕：城樓撫琴',
+        title: '焚香操琴，一曲定乾坤',
+        narrative: '司馬懿親自策馬來到城下百步之外，舉目望向西城敵樓。此刻，全軍上下乃至數十萬雙眼睛，皆聚焦於城樓之上你的一舉一動。只要你指尖微顫，便會前功盡棄。',
+        prompt: '你端坐於敵樓欄杆前，當以何種姿態與琴音示敵？',
+        choices: [
+          {
+            label: '【笑容可掬】披鶴氅、戴綸巾，焚香操琴，神色泰然',
+            desc: '引二小童攜琴一張，於敵樓上憑欄而坐，焚香操琴。神態自若，彷彿正在賞景雅集。',
+            effects: { suspicion: +25, exposure: -10, composure: +20 },
+            tempo: 'calm',
+            feedback: '琴聲清越從容，香煙嫋嫋直上。司馬懿見你如此鎮定，心中疑竇叢生，勒馬不敢再前。',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: -25,
+              simaThought: '「孔明一生謹慎，竟敢在城頭焚香撫琴？」',
+              sceneLabel: '焚香撫琴・琴韻悠揚'
+            }
+          },
+          {
+            label: '【急奏軍樂】高聲彈奏《十面埋伏》，試圖震懾敵膽',
+            desc: '以急促激昂的殺伐之音暗示城中埋伏重兵，只待一聲令下便殺出城去。',
+            effects: { suspicion: +12, exposure: +28, composure: -12 },
+            tempo: 'tense',
+            feedback: '琴音雖急，卻隱隱透出一絲焦躁與殺機外露。司馬懿冷笑：「若真有伏兵，何須如此張揚？」',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: -55,
+              simaThought: '「琴聲急促藏不住心虛，莫非是空城？」',
+              sceneLabel: '琴音急促・殺氣外露'
+            }
+          },
+          {
+            label: '【按劍怒視】不彈琴，披甲按劍立於城頭怒目相向',
+            desc: '放棄文士姿態，以主帥威嚴與司馬懿隔空對峙。',
+            effects: { suspicion: -10, exposure: +38, composure: -5 },
+            tempo: 'solemn',
+            feedback: '此舉完全落入尋常交戰套路。司馬懿見城頭既無大將護衛，又無奇兵動靜，疑心頓消。',
+            visualUpdate: {
+              playingGuqin: false,
+              incenseLit: false,
+              weiPosition: -75,
+              simaThought: '「身旁僅有二童，卻無一員虎將，必無埋伏！」',
+              sceneLabel: '按劍對峙・敵軍逼近'
+            }
+          }
+        ]
+      },
+      // 第三幕
+      {
+        actTag: '第三幕：父子爭鋒',
+        title: '司馬昭請戰，魏軍前鋒試探',
+        narrative: '城下陣中，次子司馬昭策馬上前諫道：「莫非諸葛亮無軍，故作此態？父親何故便退兵？請讓我領一隊人馬衝入城門一探虛實！」此時魏軍前鋒弓弩手已紛紛張弓搭箭，氣氛緊繃至極點。',
+        prompt: '面對司馬昭的銳利洞察與前鋒試探，你該如何應對？',
+        choices: [
+          {
+            label: '【不動如山】無視魏軍張弓，指法愈發舒緩，微笑頷首',
+            desc: '連眼皮都未曾抬一下，反而放慢節奏，彷彿在欣賞魏軍陣容整齊。',
+            effects: { suspicion: +22, exposure: -8, composure: +15 },
+            tempo: 'calm',
+            feedback: '司馬懿喝止司馬昭：「汝輩焉知！亮平生謹慎，不曾弄險。今大開城門，必有埋伏！」',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: 15,
+              simaThought: '「我若進兵，正中其計！速退！」',
+              sceneLabel: '泰山崩於前而色不變'
+            }
+          },
+          {
+            label: '【弦斷驚心】心中一緊，指下用力過猛竟撥斷一根琴弦',
+            desc: '聽到「衝入城門」四字，手指微顫，錚然一聲弦斷，連忙換弦續彈。',
+            effects: { suspicion: -5, exposure: +32, composure: -22 },
+            tempo: 'tense',
+            feedback: '弦斷之聲隨風傳至城下！司馬昭大喜：「父親聽見了嗎？諸葛亮心慌弦斷了！」',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: -70,
+              simaThought: '「琴弦忽斷，莫非真被昭兒說中了？」',
+              sceneLabel: '琴弦錚斷・危機四伏'
+            }
+          },
+          {
+            label: '【隔空喊話】停琴高呼：「仲達既來，何不入城共飲一杯？」',
+            desc: '主動開口邀請司馬懿入城，以言語激將法進一步動搖其判斷。',
+            effects: { suspicion: +16, exposure: +14, composure: +5 },
+            tempo: 'calm',
+            feedback: '司馬懿聽罷更加忌憚，暗忖：「他竟敢邀我入城，城內兩側必已布滿弓弩手與陷坑！」',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: 5,
+              simaThought: '「邀我入甕？老夫豈會上當！」',
+              sceneLabel: '隔空邀飲・疑雲更深'
+            }
+          }
+        ]
+      },
+      // 第四幕
+      {
+        actTag: '第四幕：心理極限',
+        title: '退兵之際，最後的心理博弈',
+        narrative: '司馬懿勒馬沉吟良久，眉頭深鎖，似有退兵之意，但後軍仍在觀望。城內文官已汗流浹背，雙腿發軟。只要再撐過這最後一刻，十五萬魏軍便會徹底撤離，或反戈一擊。',
+        prompt: '在這決定生死的最後瞬間，你的最終決斷是？',
+        choices: [
+          {
+            label: '【神鬼莫測】撫掌大笑，一曲既終，靜待魏軍自行退去',
+            desc: '不追擊、不喊殺、不派一兵一卒出城，讓空城維持最純粹的「無為」之境。',
+            effects: { suspicion: +15, exposure: -10, composure: +15 },
+            tempo: 'calm',
+            feedback: '司馬懿見你竟毫無追擊或挑釁之意，深信城內伏兵意在「誘敵深入」，遂下令全軍火速退往北山！',
+            visualUpdate: {
+              playingGuqin: true,
+              incenseLit: true,
+              weiPosition: 130,
+              simaThought: '「深不可測！全軍後隊作前隊，速退！」',
+              sceneLabel: '魏軍後撤・大功告成'
+            }
+          },
+          {
+            label: '【虛張追擊】令掃地老兵拾起木棍，假裝吶喊追出城門',
+            desc: '見魏軍猶豫，想趁勢嚇唬他們加快撤退速度。',
+            effects: { suspicion: -30, exposure: +48, composure: -25 },
+            tempo: 'tense',
+            feedback: '大錯特錯！老兵動作笨拙、衣衫襤褸，一跑起來立刻暴露年邁體弱！司馬昭大喊：「那是老弱殘兵，快殺回去！」',
+            visualUpdate: {
+              playingGuqin: false,
+              incenseLit: false,
+              weiPosition: -110,
+              simaThought: '「竟是老弱殘兵！中計了，全軍殺入西城！」',
+              sceneLabel: '破綻盡露・魏軍反撲！'
+            }
+          },
+          {
+            label: '【背水死戰】高呼「隨我殺敵」，親率兩千五百老弱衝出決戰',
+            desc: '不願再演，決定以忠義之軀與十五萬魏軍決一死戰。',
+            effects: { suspicion: -50, exposure: +80, composure: +10 },
+            tempo: 'solemn',
+            feedback: '城門內衝出的僅是兩千餘老弱殘兵，面對十五萬鋼鐵洪流，宛如以卵擊石……',
+            visualUpdate: {
+              playingGuqin: false,
+              incenseLit: false,
+              weiPosition: -120,
+              simaThought: '「果然是空城！全軍衝鋒！」',
+              sceneLabel: '眾寡懸殊・背水一戰'
+            }
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ==========================================
+     * 3. 介面更新與場景動畫控制
+     * ==========================================
+     */
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function updateMetricsUI() {
+      const sus = clamp(gameState.suspicion, 0, 100);
+      const exp = clamp(gameState.exposure, 0, 100);
+      const com = clamp(gameState.composure, 0, 100);
+
+      document.getElementById('suspicionVal').textContent = `${sus}%`;
+      document.getElementById('suspicionBar').style.width = `${sus}%`;
+
+      document.getElementById('exposureVal').textContent = `${exp}%`;
+      document.getElementById('exposureBar').style.width = `${exp}%`;
+
+      document.getElementById('composureVal').textContent = `${com}%`;
+      document.getElementById('composureBar').style.width = `${com}%`;
+    }
+
+    function updateSceneVisuals() {
+      const v = gameState.visual;
+
+      // 1. 城門開閉與掃地老兵
+      const closedGate = document.getElementById('closedGateDoors');
+      const openGate = document.getElementById('openGateDoors');
+      const soldiers = document.getElementById('sweepingSoldiers');
+      if (v.gateOpen) {
+        closedGate.setAttribute('opacity', '0');
+        openGate.setAttribute('opacity', '1');
+        soldiers.setAttribute('opacity', '1');
+      } else {
+        closedGate.setAttribute('opacity', '1');
+        openGate.setAttribute('opacity', '0');
+        soldiers.setAttribute('opacity', '0');
+      }
+
+      // 2. 蜀軍旌旗
+      const shuFlags = document.getElementById('shuFlagsGroup');
+      shuFlags.setAttribute('opacity', v.flagsVisible ? '1' : '0');
+
+      // 3. 撫琴波紋與焚香青煙
+      const ripples = document.getElementById('guqinRipples');
+      const incense = document.getElementById('incenseGroup');
+      ripples.setAttribute('opacity', v.playingGuqin ? '1' : '0');
+      incense.setAttribute('opacity', v.incenseLit ? '1' : '0.2');
+
+      // 4. 司馬懿大軍前進或後撤位置
+      const weiArmy = document.getElementById('weiArmyGroup');
+      weiArmy.setAttribute('transform', `translate(${v.weiPosition}, 0)`);
+
+      // 5. 司馬懿心理氣泡與場景標題
+      document.getElementById('simaThoughtText').textContent = v.simaThought;
+      document.getElementById('sceneStatusLabel').textContent = v.sceneLabel;
+    }
+
+    /**
+     * ==========================================
+     * 4. 畫面渲染流程（序章 -> 四幕 -> 結局）
+     * ==========================================
+     */
+    function renderIntro() {
+      document.getElementById('actIndicator').textContent = '序章：危急存亡';
+      const card = document.getElementById('storyCard');
+      card.innerHTML = `
+        <div class="fade-in flex flex-col justify-between h-full gap-5">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="seal-stamp px-2.5 py-0.5 text-xs font-bold rounded">歷史背景</span>
+              <span class="text-xs text-stone-600">公元 228 年・隴西西城縣</span>
+            </div>
+            <h2 class="font-calligraphy text-3xl sm:text-4xl text-[#1e1c1a] mb-4 leading-snug">
+              十五萬大軍壓境，<br/>城中僅餘老弱二千五！
+            </h2>
+            <div class="space-y-3 text-sm sm:text-base text-stone-800 leading-relaxed">
+              <p>
+                街亭既失，魏軍大都督<strong>司馬懿</strong>引十五萬精銳蜂擁而至。此時你（諸葛亮）身邊大將皆已分遣在外，西城縣內僅剩一班文官與兩千五百名老弱殘兵。
+              </p>
+              <p>
+                既無險可守，亦無兵可戰，棄城而逃亦必被魏軍騎兵追及。唯今之計，唯有以<strong>「虛實心理戰」</strong>直擊司馬懿多疑謹慎之本性。
+              </p>
+            </div>
+
+            <div class="mt-5 p-3.5 rounded-lg bg-amber-900/10 border border-amber-900/20 text-xs sm:text-sm text-stone-700 space-y-1">
+              <div class="font-bold text-amber-950">博弈要訣：</div>
+              <p>• 提高<strong>「司馬懿疑心值」</strong>至 75% 以上，使其忌憚伏兵而退。</p>
+              <p>• 控制<strong>「空城破綻值」</strong>低於 100%，切忌弄巧成拙。</p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="startGame()" class="w-full py-3.5 px-6 rounded-xl seal-solid font-bold text-base sm:text-lg tracking-widest hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2">
+              <span>登樓撫琴・開啟對弈</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startGame() {
+      // 自動嘗試開啟古琴音效（使用者點擊按鈕觸發，符合瀏覽器自動播放政策）
+      if (!GuqinAudio.isPlaying) {
+        GuqinAudio.start();
+      }
+      gameState.step = 1;
+      renderAct(0);
+    }
+
+    function renderAct(actIndex) {
+      const act = actsData[actIndex];
+      document.getElementById('actIndicator').textContent = act.actTag;
+
+      const lastLog = gameState.historyLog.length > 0 
+        ? gameState.historyLog[gameState.historyLog.length - 1] 
+        : null;
+
+      const feedbackHtml = lastLog ? `
+        <div class="mb-4 p-3 rounded-lg bg-[#3b5949]/10 border border-[#3b5949]/30 text-xs sm:text-sm text-stone-800">
+          <span class="font-bold text-[#3b5949]">【前情回響】</span>${lastLog.feedback}
+        </div>
+      ` : '';
+
+      const choicesHtml = act.choices.map((c, idx) => `
+        <button onclick="handleChoice(${actIndex}, ${idx})" class="choice-btn w-full text-left p-3.5 rounded-lg bg-[#faf6ee]/90 border border-stone-300/90 shadow-sm cursor-pointer">
+          <div class="font-bold text-sm sm:text-base text-[#1e1c1a] mb-1">${c.label}</div>
+          <div class="text-xs text-stone-600 leading-relaxed">${c.desc}</div>
+        </button>
+      `).join('');
+
+      const card = document.getElementById('storyCard');
+      card.innerHTML = `
+        <div class="fade-in flex flex-col justify-between h-full gap-4">
+          <div>
+            ${feedbackHtml}
+            <div class="flex items-center justify-between mb-2">
+              <span class="seal-stamp px-2 py-0.5 text-xs font-bold rounded">${act.actTag}</span>
+              <span class="text-xs text-stone-500">第 ${actIndex + 1} / 4 幕</span>
+            </div>
+            <h2 class="font-calligraphy text-2xl sm:text-3xl text-[#1e1c1a] mb-3">${act.title}</h2>
+            <p class="text-sm text-stone-800 leading-relaxed mb-4">${act.narrative}</p>
+            <div class="text-xs sm:text-sm font-bold text-[#a62c2b] mb-2.5">▶ ${act.prompt}</div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${choicesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleChoice(actIndex, choiceIndex) {
+      const act = actsData[actIndex];
+      const choice = act.choices[choiceIndex];
+
+      // 套用數值變化
+      gameState.suspicion = clamp(gameState.suspicion + choice.effects.suspicion, 0, 100);
+      gameState.exposure = clamp(gameState.exposure + choice.effects.exposure, 0, 100);
+      gameState.composure = clamp(gameState.composure + choice.effects.composure, 0, 100);
+
+      // 更新場景視覺
+      Object.assign(gameState.visual, choice.visualUpdate);
+      updateMetricsUI();
+      updateSceneVisuals();
+
+      // 調整古琴音律節奏
+      if (choice.tempo) {
+        GuqinAudio.setTempo(choice.tempo);
+      }
+
+      // 紀錄玩家選擇
+      gameState.historyLog.push({
+        act: act.actTag,
+        choiceLabel: choice.label,
+        feedback: choice.feedback
+      });
+
+      // 檢查是否提前破綻爆表（破綻 >= 100%）或進入下一幕
+      if (gameState.exposure >= 100) {
+        renderEnding();
+      } else if (actIndex + 1 < actsData.length) {
+        gameState.step = actIndex + 2;
+        renderAct(actIndex + 1);
+      } else {
+        renderEnding();
+      }
+    }
+
+    /**
+     * ==========================================
+     * 5. 多重結局判定與《三十六計》兵法解析
+     * ==========================================
+     */
+    function renderEnding() {
+      document.getElementById('actIndicator').textContent = '終章：塵埃落定';
+      const { suspicion, exposure, composure } = gameState;
+
+      let ending = null;
+
+      // 判定四種多重結局
+      if (exposure >= 100 && composure >= 55 && suspicion <= 25) {
+        // 悲壯結局：背水一戰
+        ending = {
+          badge: '悲壯結局',
+          badgeClass: 'bg-stone-800 text-amber-200 border-stone-600',
+          title: '背水一戰・玉石俱焚',
+          subtitle: '寧為玉碎，不為瓦全，忠魂長留西城',
+          story: '你放棄虛實奇謀，親率兩千五百名老弱殘兵衝出城門與十五萬魏軍決死一戰。蜀軍將士雖個個奮勇殺敵、以一當十，無奈眾寡懸殊，終究淹沒在魏軍的鐵蹄與箭雨之中。司馬懿入城後見滿城老弱，亦不禁為諸葛亮的忠烈嘆息不已。',
+          analysis: '《孫子兵法》云：「小敵之堅，大敵之擒也。」當實力懸殊數十倍時，硬碰硬絕非上策。空城計之精髓在於「以智勝力」，而非以卵擊石。'
+        };
+      } else if (exposure >= 100 || suspicion < 55) {
+        // 失敗結局：弄巧成拙
+        ending = {
+          badge: '失敗結局',
+          badgeClass: 'bg-[#a62c2b] text-white border-red-900',
+          title: '弄巧成拙・空城破綻',
+          subtitle: '虛實失衡，反被司馬父子看穿虛實',
+          story: '你的佈局留下了太多破綻，或者未能足夠挑動司馬懿的多疑之心。司馬昭看準時機領兵猛攻西城，城門迅速被攻破。你與眾文官只得在親衛護送下倉皇突圍，西城輜重盡落魏軍之手，北伐大業遭受重創。',
+          analysis: '《三十六計・空城計》最忌「心虛露怯」。一旦城頭神態或士兵舉止出現絲毫破綻，對老謀深算的司馬懿而言，便是進攻的訊號。'
+        };
+      } else if (suspicion >= 75 && exposure <= 40) {
+        // 神級結局：千古絕唱
+        ending = {
+          badge: '神級結局・歷史正統',
+          badgeClass: 'bg-amber-800 text-amber-50 border-amber-600',
+          title: '千古絕唱・不戰而屈人之兵',
+          subtitle: '羽扇綸巾談笑間，十五萬強虜灰飛煙滅',
+          story: '司馬懿見你四門大開、焚香撫琴、神色泰然自若，深信城中必有十萬伏兵專候魏軍入甕。他當機立斷喝止司馬昭，下令十五萬大軍後隊作前隊，火速退往北山！魏軍退盡後，你撫掌大笑，眾官無不拜服：「丞相之機，神鬼莫測！」',
+          analysis: '「虛者虛之，疑中生疑。」此計之所以能成，全賴諸葛亮精準掌握了司馬懿「生性多疑、且深知諸葛亮平生謹慎不弄險」的心理定勢。反常之舉，反成最強防線。'
+        };
+      } else {
+        // 險勝結局：驚險過關
+        ending = {
+          badge: '險勝結局',
+          badgeClass: 'bg-[#3b5949] text-emerald-50 border-emerald-800',
+          title: '驚險過關・疑雲重重',
+          subtitle: '雖退強敵，然冷汗已濕透鶴氅',
+          story: '司馬懿雖然最終因忌憚伏兵而下令撤軍，但過程中仍心存疑慮，特留數百精銳斥候在十里外暗中監視西城動靜。你端坐城頭直至夜幕降臨才敢起身，這才發覺背後冷汗早已浸透衣衫，連夜急調趙雲前來接應方保無虞。',
+          analysis: '心理博弈往往在毫釐之間。雖成功利用了司馬懿的謹慎心理逼退大軍，但部分細節仍令對手生出試探之心，險象環生。'
+        };
+      }
+
+      const logSummaryHtml = gameState.historyLog.map((item, idx) => `
+        <div class="flex items-start gap-2 text-xs text-stone-700">
+          <span class="font-bold text-amber-900 shrink-0">第${idx + 1}幕：</span>
+          <span>${item.choiceLabel}</span>
+        </div>
+      `).join('');
+
+      const card = document.getElementById('storyCard');
+      card.innerHTML = `
+        <div class="fade-in flex flex-col justify-between h-full gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded border ${ending.badgeClass}">${ending.badge}</span>
+              <span class="text-xs text-stone-500">疑心 ${suspicion}% ｜ 破綻 ${exposure}%</span>
+            </div>
+            <h2 class="font-calligraphy text-3xl text-[#1e1c1a] mb-1">${ending.title}</h2>
+            <p class="text-xs font-semibold text-amber-900 mb-3">${ending.subtitle}</p>
+            
+            <p class="text-sm text-stone-800 leading-relaxed mb-4">${ending.story}</p>
+
+            <!-- 三十六計兵法解析框 -->
+            <div class="p-3.5 rounded-lg bg-[#faf6ee] border border-amber-800/30 mb-3">
+              <div class="text-xs font-bold text-[#a62c2b] mb-1 flex items-center gap-1.5">
+                <span>📜 《三十六計・第三十二計・空城計》兵法解析</span>
+              </div>
+              <p class="text-xs text-stone-700 leading-relaxed">${ending.analysis}</p>
+            </div>
+
+            <!-- 決策回顧 -->
+            <div class="p-3 rounded-lg bg-stone-200/50 border border-stone-300/70 space-y-1">
+              <div class="text-xs font-bold text-stone-700 mb-1">本局關鍵決策回顧：</div>
+              ${logSummaryHtml}
+            </div>
+          </div>
+
+          <button onclick="resetGame()" class="w-full py-3 px-5 rounded-xl seal-solid font-bold text-sm sm:text-base tracking-widest hover:brightness-110 transition cursor-pointer mt-2">
+            再演空城・探索其他結局
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * ==========================================
+     * 6. 重置遊戲狀態
+     * ==========================================
+     */
+    function resetGame() {
+      gameState.step = 0;
+      gameState.suspicion = 30;
+      gameState.exposure = 20;
+      gameState.composure = 50;
+      gameState.historyLog = [];
+      gameState.visual = {
+        gateOpen: false,
+        flagsVisible: false,
+        playingGuqin: false,
+        incenseLit: false,
+        weiPosition: 0,
+        simaThought: '「探馬報西城空虛，且看虛實。」',
+        sceneLabel: '煙塵滾滾・魏軍壓境'
+      };
+
+      if (GuqinAudio.isPlaying) {
+        GuqinAudio.setTempo('calm');
+      }
+
+      updateMetricsUI();
+      updateSceneVisuals();
+      renderIntro();
+    }
+
+    // 頁面載入後初始化
+    window.onload = function () {
+      updateMetricsUI();
+      updateSceneVisuals();
+      renderIntro();
+    };
+  </script>
+</body>
+</html>
